@@ -1,1 +1,13 @@
 .DS_Store
+
+# Claude Code local config
+.claude/
+
+# Dev tooling / notes — not needed to run the game
+HANDOFF.md
+fx-lab.html
+sound-list.csv
+
+# Source sound assets — game uses inline base64 in omc-kit.js
+audio/
+avail sounds/
