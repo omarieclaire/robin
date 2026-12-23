@@ -161,7 +161,7 @@
       let allArrived = true;
       for (const c of a5Crew) {
         if (typeof c === "object" && !c.arrived) {
-          c.x = Util.lerp(c.x, c.tx, 0.04);
+          c.x = Util.frameLerp(c.x, c.tx, 0.04, dt);
           if (Math.abs(c.x - c.tx) < 0.5) {
             c.x = c.tx;
             c.arrived = true;
@@ -222,7 +222,7 @@
             allArrived = false;
             continue;
           }
-          nb.x = Util.lerp(nb.x, nb.tx, 0.045);
+          nb.x = Util.frameLerp(nb.x, nb.tx, 0.045, dt);
           if (Math.abs(nb.x - nb.tx) < 0.5) {
             nb.x = nb.tx;
             nb.arrived = true;

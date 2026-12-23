@@ -236,6 +236,8 @@ a1Encounters: [
   act8TapContinueMobile: "tap to continue",
 
   hudAvoidNarcs: "avoid narcs",
+  pauseTitle: "PAUSED",
+  pauseHint: "press P or tap to resume",
   muteMute: "mute",
   muteMuted: "muted",
   quitBtn: "quit",

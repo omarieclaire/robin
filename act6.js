@@ -498,8 +498,8 @@
     while (s4GE < s4WX + W + 80) s4GenBookcases(s4GE, s4GE + 80);
     s4Bookcases = s4Bookcases.filter((bc) => bc.wx + S4_BC_W > s4WX - 20);
 
-    s4PX2 = Util.lerp(s4PX2, s4ExitTargetX, 0.15);
-    s4PY2 = Util.lerp(s4PY2, S4_AISLE_Y, 0.12);
+    s4PX2 = Util.frameLerp(s4PX2, s4ExitTargetX, 0.15, dt);
+    s4PY2 = Util.frameLerp(s4PY2, S4_AISLE_Y, 0.12, dt);
 
     // Staggered so crew enters one-by-one.
     let allIn = true;
@@ -514,8 +514,8 @@
         c._exitSoundPlayed = true;
         audio.play("robinExit");
       }
-      c.x = Util.lerp(c.x, s4ExitTargetX, 0.06);
-      c.y = Util.lerp(c.y, S4_AISLE_Y, 0.06);
+      c.x = Util.frameLerp(c.x, s4ExitTargetX, 0.06, dt);
+      c.y = Util.frameLerp(c.y, S4_AISLE_Y, 0.06, dt);
       if (Math.abs(c.x - s4ExitTargetX) > 1 || Math.abs(c.y - S4_AISLE_Y) > 1) allIn = false;
     }
 
@@ -523,7 +523,7 @@
     for (const g of s4Gs) {
       const dxToDoor = s4ExitTargetX - (g.wx - s4WX);
       g.wx += dxToDoor > 0 ? 0.012 * dt : 0;
-      g.wy = Util.lerp(g.wy, S4_AISLE_Y, 0.04);
+      g.wy = Util.frameLerp(g.wy, S4_AISLE_Y, 0.04, dt);
     }
 
     if (s4ExitT > 1500 && s4ExitT < 4000 && Math.random() < 0.12) {
@@ -683,6 +683,7 @@
     const _wxAtFrameStart = s4RunWX;
     s4RunWX += s4RunSpd * dt;
     s4RunSpd = Math.min(S4RUN_MAX_SPD, S4RUN_BASE_SPD + (s4RunT / S4RUN_RAMP_MS) * (S4RUN_MAX_SPD - S4RUN_BASE_SPD));
+    Footsteps.start();
     Footsteps.setRate(s4RunSpd / S4RUN_BASE_SPD);
 
     // Grace, close, hit, retreat, repeat.
@@ -899,7 +900,7 @@
 
     // Smoothed against single-tap spikes.
     const _observedThisFrame = dt > 0 ? Math.max(0, (s4RunWX - _wxAtFrameStart) / dt) : s4RunObservedSpd;
-    s4RunObservedSpd = Util.lerp(s4RunObservedSpd, _observedThisFrame, 0.25);
+    s4RunObservedSpd = Util.frameLerp(s4RunObservedSpd, _observedThisFrame, 0.25, dt);
 
     // Fires only once fridge fully visible.
     const fridgeSX = s4RunFridgeX - s4RunWX;
@@ -1489,7 +1490,10 @@ grid.art([
     /* Exit works via walk or click. */
 
     if (s4ExitPinned) {
-      if (Math.abs(s4PX2 - s4ExitScreenX) < 5) s4TryExit();
+      if (Math.abs(s4PX2 - s4ExitScreenX) < 5) {
+        s4TryExit();
+        return;
+      }
     }
 
     const worldPX = s4WX + s4PX2;
@@ -1616,6 +1620,7 @@ grid.art([
               };
               a2Crew.push(defectorEntry);
               const newAlly = {
+                crew: defectorEntry,
                 oy: Util.randInt(-4, 4),
                 bobPhase: Math.random() * 6,
                 grabCD: 0,
@@ -1816,7 +1821,7 @@ grid.art([
     if (!opts.skipPlayerCrew) {
       for (let i = 0; i < s4Alys.length; i++) {
         const al = s4Alys[i];
-        const src = a2Crew[i];
+        const src = al.crew || a2Crew[i];
         const isCat = src && src.isCat;
         const baseDist = 9 + i * 5; // Spacing increases per trailing robin.
         let rx, ry, _a4RFrame;

@@ -220,6 +220,7 @@
         clickPending = false;
         a2TN = null;
         if (!opts.keepCrew) {
+          if (a2Crew) removeHats();
           a2CrewCount = 0;
           a2Crew = [];
         }

@@ -98,14 +98,29 @@
 
   helpBtn.addEventListener("click", () => {
     audio.play("click");
+    window._markActivity();
     helpOverlay.classList.add("open");
+    pauseForHelp();
   });
-  helpCloseBtn.addEventListener("click", () => helpOverlay.classList.remove("open"));
+  let _helpPaused = false;
+  function pauseForHelp() {
+    if (!helpOverlay.classList.contains("open") || !loop || !loop.isRunning || loop.isPaused) return;
+    _helpPaused = true;
+    setPaused(true);
+  }
+  function closeHelp() {
+    if (!helpOverlay.classList.contains("open")) return;
+    helpOverlay.classList.remove("open");
+    window._markActivity();
+    if (_helpPaused) setPaused(false);
+    _helpPaused = false;
+  }
+  helpCloseBtn.addEventListener("click", closeHelp);
   helpOverlay.addEventListener("click", (e) => {
-    if (!helpModal.contains(e.target)) helpOverlay.classList.remove("open");
+    if (!helpModal.contains(e.target)) closeHelp();
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") helpOverlay.classList.remove("open");
+    if (e.key === "Escape") closeHelp();
   });
 
 
@@ -419,6 +434,8 @@
 
   function jumpToAct(key) {
     if (!ACT_JUMPS[key]) return;
+    closeHelp();
+    setPaused(false);
     if (!_langDataReady) setupLangData(); // Hotkeys can fire before PLAY clicked.
     _stopLandingAnim(); // May fire straight from title screen.
     _cancelSession(); // Invalidates any in-flight transition loop.
@@ -466,14 +483,18 @@
   });
 
   const pauseOverlay = document.getElementById("pause-overlay");
+  pauseOverlay.querySelector(".pause-title").firstChild.textContent = window.LANG.pauseTitle;
+  pauseOverlay.querySelector(".pause-hint").textContent = window.LANG.pauseHint;
   function setPaused(paused) {
-    if (!loop || !loop.isRunning) return;
+    if (!loop || !loop.isRunning || loop.isPaused === paused) return;
     if (paused) {
       loop.pause();
       Music.pause();
       Footsteps.pause();
       Ambience.pause();
     } else {
+      input.endFrame();
+      clickPending = false;
       loop.resume();
       Music.resume();
       Footsteps.resume();
@@ -485,7 +506,7 @@
   window.addEventListener("keydown", (e) => {
     if (e.repeat) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === "p" || e.key === "P") setPaused(!loop.isPaused);
+    if ((e.key === "p" || e.key === "P") && !helpOverlay.classList.contains("open")) setPaused(!loop.isPaused);
     else if (e.key === "r" || e.key === "R") location.reload();
   });
 
@@ -504,9 +525,11 @@
   window.addEventListener("keydown", () => window._markActivity());
   setInterval(() => {
     if (!phase) return;
-    if (loop && loop.isPaused) return; // Skip reload while paused.
+    pauseForHelp();
+    if (loop && loop.isPaused && !_helpPaused) return; // Skip reload while paused.
     const idleMs = performance.now() - _lastActivity;
     if (idleMs > IDLE_TIMEOUT_MS) {
+      closeHelp();
       softResetToLanding();
     } else if (idleMs > IDLE_TIMEOUT_MS - IDLE_WARNING_MS) {
       if (!_idleWarningShown) {

@@ -4,9 +4,12 @@
 
   function _afterInSession(fn, ms) {
     const gen = _sessionGen;
-    return setTimeout(() => {
-      if (gen === _sessionGen) fn();
-    }, ms);
+    const run = () => {
+      if (gen !== _sessionGen) return;
+      if (loop.isRunning && loop.isPaused) setTimeout(run, 100);
+      else fn();
+    };
+    return setTimeout(run, ms);
   }
 
   function _cancelSession() {

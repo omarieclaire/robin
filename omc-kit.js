@@ -32,6 +32,7 @@ class GameLoop {
     this._running = false;
     this._paused = false;
     this._frameId = null;
+    this._runId = 0;
     this._lastTime = 0;
     this._accumulator = 0;
     this._frameCount = 0;
@@ -42,10 +43,11 @@ class GameLoop {
   start() {
     if (this._running) return;
     this._running = true;
+    this._runId++;
     this._paused = false;
     this._lastTime = performance.now();
     this._accumulator = 0;
-    this._tick();
+    this._tick(this._runId);
   }
 
   stop() {
@@ -61,8 +63,8 @@ class GameLoop {
   get isPaused() { return this._paused; }
   get isRunning() { return this._running; }
 
-  _tick() {
-    if (!this._running) return;
+  _tick(run) {
+    if (!this._running || run !== this._runId) return;
     this._frameId = requestAnimationFrame((now) => {
       this._frameCount++;
       if (now - this._fpsTime >= 1000) {
@@ -73,7 +75,7 @@ class GameLoop {
 
       if (this._paused) {
         this._lastTime = now;
-        this._tick();
+        this._tick(run);
         return;
       }
 
@@ -93,7 +95,7 @@ class GameLoop {
       }
 
       this._renderFn(delta, now);
-      this._tick();
+      this._tick(run);
     });
   }
 }
@@ -207,7 +209,7 @@ class Input {
     };
 
     on(this.target, 'keydown', (e) => {
-      const key = e.key;
+      const key = e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key;
       const actions = this._actions[key] || [];
       if (!this._keys[key]) {
         this._justPressed[key] = true;
@@ -218,7 +220,7 @@ class Input {
     });
 
     on(this.target, 'keyup', (e) => {
-      const key = e.key;
+      const key = e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key;
       const actions = this._actions[key] || [];
       this._keys[key] = false;
       actions.forEach(action => {
@@ -230,6 +232,12 @@ class Input {
       });
       this._justReleased[key] = true;
       actions.forEach(action => { this._justReleased[action] = true; });
+    });
+
+    on(this.target, 'blur', () => {
+      this._keys = {};
+      this._pointerDown = false;
+      this._pointerStart = null;
     });
 
     const passive = { passive: true };
@@ -433,6 +441,7 @@ class Audio_ {
     }
     audio.currentTime = 0;
 
+    const playId = (audio._playId = (audio._playId || 0) + 1);
     this._playing.push(audio);
     audio.onended = () => {
       this._returnToPool(audio);
@@ -440,7 +449,7 @@ class Audio_ {
 
     audio.play().catch((err) => {
       if (window.DEBUG) console.warn("[Audio] play failed:", name, err && err.name);
-      this._returnToPool(audio);
+      if (audio._playId === playId) this._returnToPool(audio);
     });
     return audio;
   }
@@ -497,14 +506,20 @@ class Audio_ {
     this._fades.clear();
   }
 
+  reclaim(audio) {
+    const idx = this._pool.indexOf(audio);
+    if (idx !== -1) this._pool.splice(idx, 1);
+  }
+
   _returnToPool(audio) {
+    audio._playId = (audio._playId || 0) + 1;
     const idx = this._playing.indexOf(audio);
     if (idx !== -1) this._playing.splice(idx, 1);
     audio.onended = null;
     audio.pause();
     audio.currentTime = 0;
     audio.loop = false;
-    if (!audio._omcCached && this._pool.length < 20) {
+    if (!audio._omcCached && this._pool.length < 20 && !this._pool.includes(audio)) {
       this._pool.push(audio);
     }
   }
@@ -808,6 +823,10 @@ const Util = {
 
   lerp(a, b, t) {
     return a + (b - a) * t;
+  },
+
+  frameLerp(a, b, t, dt) {
+    return a + (b - a) * (1 - Math.pow(1 - t, dt / (1000 / 60)));
   },
 
   // decelerating ease-out curve

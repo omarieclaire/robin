@@ -104,6 +104,7 @@
       if (!this.el) return;
       audio.stop(this.el);
       this.el = null;
+      this._lastRate = undefined;
     },
     pause() {
       if (this.el) this.el.pause();
@@ -165,6 +166,7 @@
           if (this.current === el && el.paused) {
             const retry = () => {
               if (this.current === el && el.paused && el.src === src) {
+                audio.reclaim(el);
                 el.loop = true;
                 el.play().catch(() => {});
               }
@@ -193,10 +195,10 @@
     },
 
     stop() {
+      this.currentName = null;
       if (!this.current) return;
       audio.stop(this.current);
       this.current = null;
-      this.currentName = null;
     },
 
     pause() {
@@ -249,7 +251,10 @@
     if (!muted && Music.current) {
       audio.setVolume(Music.current, Music.volume * audio.volume);
       Music.current.play().catch(() => {});
+    } else if (!muted && Music.currentName) {
+      Music.play(Music.currentName);
     }
+    if (!muted && !(loop && loop.isPaused)) Footsteps.resume();
   });
 
   const _bufCache = {};

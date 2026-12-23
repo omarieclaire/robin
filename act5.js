@@ -126,8 +126,8 @@
     if (a3PlayerFrom && a3PlayerAppearAt && !a3Entering) {
       const _sY3 = Math.floor(H * 0.62),
         _scx3 = Math.floor((W - STO_W) / 2);
-      a3PlayerX = Util.lerp(a3PlayerX, _scx3 + Math.floor(STO_W / 2), 0.06);
-      a3PlayerY = Util.lerp(a3PlayerY, _sY3 + 3, 0.06);
+      a3PlayerX = Util.frameLerp(a3PlayerX, _scx3 + Math.floor(STO_W / 2), 0.06, dt);
+      a3PlayerY = Util.frameLerp(a3PlayerY, _sY3 + 3, 0.06, dt);
     }
 
     if (a3CrewOffsets && !a3Entering) {
@@ -137,8 +137,8 @@
             a3FirstCrewStarted = true;
             a3CrewSettleEl = audio.play("crewSettle", { loop: true, volume: 0.35 });
           }
-          c.cx = Util.lerp(c.cx, c.tx, 0.07);
-          c.cy = Util.lerp(c.cy, c.ty, 0.07); // vertical too
+          c.cx = Util.frameLerp(c.cx, c.tx, 0.07, dt);
+          c.cy = Util.frameLerp(c.cy, c.ty, 0.07, dt); // vertical too
           if (!c.arrived && Math.abs(c.cx - c.tx) < 0.8) {
             c.arrived = true;
             burstGood(Math.round(c.tx), Math.floor(H * 0.62) + 3, a2Crew[a3CrewOffsets.indexOf(c)]?.col || C_TEAL, 6);
@@ -161,7 +161,7 @@
     }
 
     if (a3HatQueue.length > 0) {
-      a3HatQueueT--;
+      a3HatQueueT -= dt / (1000 / 60);
       if (a3HatQueueT <= 0) {
         const next = a3HatQueue.shift();
         if (next.type === "crew") {
@@ -191,13 +191,13 @@
       const dc = scx + Math.floor(STO_W / 2);
       let allIn = true;
       for (const c of a3CrewOffsets) {
-        c.cx = Util.lerp(c.cx, dc, 0.06);
-        c.cy = Util.lerp(c.cy, sY - 2, 0.06);
+        c.cx = Util.frameLerp(c.cx, dc, 0.06, dt);
+        c.cy = Util.frameLerp(c.cy, sY - 2, 0.06, dt);
         if (Math.abs(c.cx - dc) > 1 || Math.abs(c.cy - (sY - 2)) > 1) allIn = false;
       }
 
-      a3PlayerX = Util.lerp(a3PlayerX, dc, 0.15);
-      a3PlayerY = Util.lerp(a3PlayerY || Math.floor(H * 0.62) + 3, sY - 2, 0.15);
+      a3PlayerX = Util.frameLerp(a3PlayerX, dc, 0.15, dt);
+      a3PlayerY = Util.frameLerp(a3PlayerY || Math.floor(H * 0.62) + 3, sY - 2, 0.15, dt);
       if (allIn && Math.abs(a3PlayerX - dc) < 1) {
         if (!a3EntryBurst) {
           a3EntryBurst = true;

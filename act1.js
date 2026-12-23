@@ -36,6 +36,7 @@
     setupLangData();
     floats.length = 0;
     s4AlyScore = 0;
+    if (_playStartT === null) _playStartT = Date.now();
     a2CrewCount = 0;
     dialogStack = [];
     overlay.classList.add("hidden");

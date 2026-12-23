@@ -213,6 +213,7 @@
     a2bWX += a2bSpd * dt;
 
     a2bSpd = (a2bT < 4000 ? 0.009 : Math.min(0.025, 0.009 + ((a2bT - 4000) / 9000) * 0.016)) * A2B_MOBILE_SPD_MULT;
+    Footsteps.start();
     Footsteps.setRate(a2bSpd / (0.009 * A2B_MOBILE_SPD_MULT));
     const ms = 0.025;
     const tapStep = 2; // adjust to feel right

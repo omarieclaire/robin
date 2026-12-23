@@ -2,6 +2,7 @@
 
   let endT,
     endD = {};
+  let _playStartT = null;
   let END_NAMES = window.LANG.endNames;
   let _endBtnGeoms = {}; // Grid box position for DOM hit-targets.
   let _endHoveredBtn = null; // Hovered button id, or null.
@@ -25,7 +26,7 @@
 
     // ~$13M/hr: Loblaw+Metro+Sobeys combined revenue.
     const WESTON_PER_MS = 13000000 / 3600000;
-    const _westonStartT = Date.now();
+    const _westonStartT = _playStartT ?? Date.now();
 
     endD = {
       tot,
@@ -335,6 +336,8 @@
     const mk = (id) => {
       const el = document.createElement("button");
       el.id = "end-btn-" + id;
+      el.tabIndex = -1;
+      el.addEventListener("click", () => el.blur());
       el.style.cssText =
         "position:absolute;background:none;border:none;color:transparent;font-size:1px;padding:0;margin:0;cursor:pointer;z-index:30;";
       el.addEventListener("mouseenter", () => {
@@ -427,6 +430,8 @@
     Banner.timer = 0;
     Banner.text = "";
     hasPlayed = false;
+    _playStartT = null;
+    if (a2Crew) removeHats();
     phase = null;
     _startInFlight = false;
     helpOverlay.classList.remove("open");

@@ -234,6 +234,8 @@ floatNarcHit: "tu as foncé dans un mouchard !",
   act8TapContinueMobile: "appuie pour continuer",
 
   hudAvoidNarcs: "évite les stooles",
+  pauseTitle: "PAUSE",
+  pauseHint: "appuie sur P ou touche l'écran pour reprendre",
   muteMute: "muet",
   muteMuted: "son",
   quitBtn: "quitter",
