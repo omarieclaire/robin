@@ -1,5 +1,21 @@
 
   let _transitionGen = 0;
+  let _sessionGen = 0;
+
+  function _afterInSession(fn, ms) {
+    const gen = _sessionGen;
+    return setTimeout(() => {
+      if (gen === _sessionGen) fn();
+    }, ms);
+  }
+
+  function _cancelSession() {
+    _sessionGen++;
+    _transitionGen++;
+    _busting = false;
+    Effects.clear();
+    chromaticT = 0;
+  }
 
   function _shuffledIndices(n) {
     const xs = Array.from({ length: n }, (_, i) => i);
@@ -834,7 +850,9 @@
       loop.stop();
     } catch (_) {}
 
+    const gen = _sessionGen;
     outro(() => {
+      if (gen !== _sessionGen) return;
       setupNext();
       const targetPhase = phase; // set by prior setupNext() call
 
@@ -843,6 +861,7 @@
           loop.stop();
         } catch (_) {}
         requestAnimationFrame(() => {
+          if (gen !== _sessionGen) return;
           phase = targetPhase;
           intro(() => loop.start());
         });

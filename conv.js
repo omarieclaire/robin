@@ -155,6 +155,13 @@
     convChoiceHover = 0;
   }
 
+  function _convChoiceAt(row) {
+    for (let ci = 0; ci < convChoiceYs.length - 1; ci++) {
+      if (row < convChoiceYs[ci + 1]) return ci;
+    }
+    return convChoiceYs.length - 1;
+  }
+
   function convHideChoices() {
     convChoices = null;
   }

@@ -315,7 +315,7 @@
               spark(Math.round(W / 2), Math.round(H / 2), C_DANGER, 36);
               a2bSpd = 0;
               a2bBusted = true;
-              setTimeout(() => triggerCorruptBust("busted", initAct4), A2B_REVEAL_PAUSE_MS);
+              _afterInSession(() => triggerCorruptBust("busted", initAct4), A2B_REVEAL_PAUSE_MS);
               return;
             }
           } else {
@@ -387,7 +387,7 @@
         m._settleDur = 600 + (i % 3) * 120; // staggered arrival 600–840ms
       }
 
-      setTimeout(() => _transitionAct4ToAct5(), 800);
+      _afterInSession(() => _transitionAct4ToAct5(), 800);
     }
     _updateDomHud();
   }

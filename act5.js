@@ -207,7 +207,7 @@
             burstGood(dc + Util.randInt(-3, 3), _entryStY - 1, a2Crew[_b % a2Crew.length]?.col || C_TEAL, 8);
           }
           triggerFlashGood();
-          setTimeout(() => _transitionAct5ToAct6(), 1200);
+          _afterInSession(() => _transitionAct5ToAct6(), 1200);
         }
         return;
       }

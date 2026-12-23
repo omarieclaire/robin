@@ -408,6 +408,7 @@
   }
 
   function softResetToLanding() {
+    _cancelSession();
     try {
       loop.stop();
     } catch (_) {}

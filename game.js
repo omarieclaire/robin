@@ -68,6 +68,11 @@
     location.reload();
   });
 
+  document.getElementById("button-div").addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (btn && e.detail > 0) btn.blur();
+  }, true);
+
   const langBtn = document.getElementById("lang-btn");
 
   langBtn.textContent = window.LANG === window.LANG_FR ? "EN" : "FR";
@@ -416,7 +421,7 @@
     if (!ACT_JUMPS[key]) return;
     if (!_langDataReady) setupLangData(); // Hotkeys can fire before PLAY clicked.
     _stopLandingAnim(); // May fire straight from title screen.
-    _transitionGen++; // Invalidates any in-flight transition loop.
+    _cancelSession(); // Invalidates any in-flight transition loop.
     try {
       loop.stop();
     } catch (_) {}
@@ -455,8 +460,9 @@
 
   window.addEventListener("keydown", (e) => {
     if (e.repeat) return; // Avoids double-firing on key repeat.
+    if (!DEBUG || e.metaKey || e.ctrlKey || e.altKey) return;
     if (ACT_JUMPS[e.key]) jumpToAct(e.key);
-    else if (DEBUG && TRANSITION_JUMPS[e.key]) jumpToTransition(e.key);
+    else if (TRANSITION_JUMPS[e.key]) jumpToTransition(e.key);
   });
 
   const pauseOverlay = document.getElementById("pause-overlay");
@@ -478,6 +484,7 @@
   pauseOverlay.addEventListener("pointerup", () => setPaused(false));
   window.addEventListener("keydown", (e) => {
     if (e.repeat) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "p" || e.key === "P") setPaused(!loop.isPaused);
     else if (e.key === "r" || e.key === "R") location.reload();
   });
@@ -527,14 +534,23 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(boot);
   else setTimeout(boot, 200);
   let rTO;
+  function applyResize() {
+    if (!loop) return;
+    const inTransition = !loop.isRunning && (phase || overlay.classList.contains("hidden"));
+    if (inTransition) {
+      rTO = setTimeout(applyResize, 200);
+      return;
+    }
+    measureGrid();
+    grid = new Grid(W, H);
+    _rectCache = null;
+    _wrapRectCache = null;
+    _landingLayout = null; // Forces landing relayout after resize.
+    if (!phase) renderLandingToGrid();
+  }
   window.addEventListener("resize", () => {
     clearTimeout(rTO);
-    rTO = setTimeout(() => {
-      measureGrid();
-      grid = new Grid(W, H);
-      _landingLayout = null; // Forces landing relayout after resize.
-      if (!phase) renderLandingToGrid();
-    }, 200);
+    rTO = setTimeout(applyResize, 200);
   });
 })();
 

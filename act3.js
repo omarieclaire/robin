@@ -409,7 +409,7 @@
     spark(_narcSX, _narcSY, C_DANGER, 16);
     if (_isFatal) {
       a2Busted = true;
-      setTimeout(() => triggerCorruptBust("busted", initAct3), A2_REVEAL_PAUSE_MS);
+      _afterInSession(() => triggerCorruptBust("busted", initAct3), A2_REVEAL_PAUSE_MS);
     }
   }
 
@@ -840,8 +840,7 @@
         if (clickPending) {
           clickPending = false;
           if (clickSY >= convChoiceY1 && clickSY <= convChoiceY2) {
-            const half = Math.floor((convChoiceY1 + convChoiceY2) / 2);
-            a2Choice = clickSY < half ? 0 : 1;
+            a2Choice = _convChoiceAt(clickSY);
           }
         }
         if (input.justPressed("up")) convChoiceHover = Math.max(0, (convChoiceHover < 0 ? 0 : convChoiceHover) - 1);
@@ -980,8 +979,7 @@
         if (clickPending) {
           clickPending = false;
           if (clickSY >= convChoiceY1 && clickSY <= convChoiceY2) {
-            const half = Math.floor((convChoiceY1 + convChoiceY2) / 2);
-            a2Choice = clickSY < half ? 0 : 1;
+            a2Choice = _convChoiceAt(clickSY);
           }
         }
         if (input.justPressed("up")) convChoiceHover = Math.max(0, (convChoiceHover < 0 ? 0 : convChoiceHover) - 1);
@@ -1311,8 +1309,7 @@
         if (clickPending) {
           clickPending = false;
           if (clickSY >= convChoiceY1 && clickSY <= convChoiceY2) {
-            const half = Math.floor((convChoiceY1 + convChoiceY2) / 2);
-            a2Choice = clickSY < half ? 0 : 1;
+            a2Choice = _convChoiceAt(clickSY);
           }
         }
         if (input.justPressed("up")) convChoiceHover = Math.max(0, (convChoiceHover < 0 ? 0 : convChoiceHover) - 1);
@@ -1583,7 +1580,7 @@
       }
     }
 
-    if (!a2SV) {
+    if (!a2SV && !a2Busted) {
       if (!a2TimeWarned && a2T > A2_TIME_WARN_MS) {
         a2TimeWarned = true;
         audio.play("copsCircling");

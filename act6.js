@@ -538,7 +538,7 @@
         burstGood(s4ExitTargetX + Util.randInt(-3, 3), S4_AISLE_Y, a2Crew[_b % a2Crew.length]?.col || C_TEAL, 8);
       }
       triggerFlashGood();
-      setTimeout(() => _transitionAct6ExitToAct6Run(), 1200);
+      _afterInSession(() => _transitionAct6ExitToAct6Run(), 1200);
     }
   }
 
@@ -923,11 +923,11 @@
           if (!sp._passedCol) sp._passedCol = Util.pick(["#e8944a", "#f5a032", "#5cbdbd", "#c8a800", "#9ab89a"]);
         }
         // Times glide in, avoids dead air.
-        setTimeout(() => {
+        _afterInSession(() => {
           triggerFlashGood();
           audio.play("hitFridge");
         }, 500);
-        setTimeout(() => {
+        _afterInSession(() => {
           sparks.length = 0;
           _transitionAct6RunToAct8();
         }, 1100);

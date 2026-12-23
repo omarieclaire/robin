@@ -176,6 +176,8 @@
     brokenHeart: [window.LANG.brokenHeartTitle, window.LANG.brokenHeartSub],
   };
 
+  const RETRY_MUSIC = { act2: "music_act1", act3: "music_act3", act4: "music_act4" };
+
   const QUICKBUST_TAP = {
     timeout: "deathTapTimedOut",
     busted: "deathTapBusted",
@@ -224,6 +226,7 @@
         if (typeof _removeEndButtons === "function") _removeEndButtons();
         _busting = false;
         restartFn();
+        if (!Music.current && RETRY_MUSIC[phase]) Music.play(RETRY_MUSIC[phase]);
       },
       opts.frameIdx ?? QUICKBUST_FRAME[result] ?? 8,
       true,
@@ -257,7 +260,7 @@
     audio.play("death");
     Effects.start("corrupt", { duration: effectMs, intensity: 0.6, swap: true, peakAt: BUST_PEAK_AT, holdMs: BUST_HOLD_MS, cols: DEATH_GLITCH_COLS });
     // waits for glitch to finish
-    setTimeout(() => quickBust(result, restartFn, { skipBustSound: true, keepEffect: true, borderGlitch: true }), effectMs + BUST_HOLD_MS);
+    _afterInSession(() => quickBust(result, restartFn, { skipBustSound: true, keepEffect: true, borderGlitch: true }), effectMs + BUST_HOLD_MS);
   }
 
   function triggerMirrorBust(result, restartFn, cx, cy, effectMs = 3500, opts = {}) {
@@ -265,5 +268,5 @@
     triggerChromatic(1500);
     audio.play("death");
     Effects.start("mirror", { x: cx, y: cy, duration: effectMs, intensity: 0.9, peakAt: BUST_PEAK_AT, holdMs: BUST_HOLD_MS, cols: DEATH_GLITCH_COLS });
-    setTimeout(() => quickBust(result, restartFn, { ...opts, skipBustSound: true, keepEffect: true, borderGlitch: true }), effectMs + BUST_HOLD_MS);
+    _afterInSession(() => quickBust(result, restartFn, { ...opts, skipBustSound: true, keepEffect: true, borderGlitch: true }), effectMs + BUST_HOLD_MS);
   }

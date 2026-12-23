@@ -34,7 +34,7 @@
     security: "securityAlert.mp3",
     narc: "narc.mp3",
     grab: "grab.mp3",
-    death: "death.wav",
+    death: "death.mp3",
 
     // see sound-list.csv for trigger docs
     coin: "coin.mp3",
